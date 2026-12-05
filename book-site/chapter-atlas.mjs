@@ -14,19 +14,13 @@ function sectionRow(section) {
   return `<li class="atlas-toc-section"><div class="atlas-toc-line"><span class="atlas-toc-number">${esc(label)}</span><span>${esc(section.title)}</span><span class="atlas-toc-page">${section.page}</span></div>${section.children.length ? `<ol class="atlas-toc-subsections">${section.children.map(child => `<li><span class="atlas-toc-number">${esc(child.number)}</span><span>${esc(child.title)}</span><span class="atlas-toc-page">${child.page}</span></li>`).join('')}</ol>` : ''}</li>`;
 }
 
-function chapterPanel(chapter, localPreview) {
+function chapterPanel(chapter) {
   const context = chapters[chapter.n - 1];
-  const legacyNotes = { 11: 'c11-density-operator', 12: 'c12-entangled-states', 13: 'relativistic-qm' };
-  const noteLink = legacyNotes[chapter.n]
-    ? localPreview
-      ? outside(`https://quantummechanicsbook.wordpress.com/${legacyNotes[chapter.n]}/`, `Read the original companion note for Chapter ${chapter.n}`)
-      : `<a href="/${legacyNotes[chapter.n]}/">Read the companion note for Chapter ${chapter.n}</a>`
-    : '';
-  return `<li><details class="atlas-chapter" id="chapter-${chapter.n}"><summary><span class="atlas-chapter-number">${String(chapter.n).padStart(2, '0')}</span><span class="atlas-chapter-name">${esc(chapter.title)}</span><span class="atlas-chapter-count">${chapter.sections.length} entries</span></summary><div class="atlas-chapter-content">${context.intro ? `<p class="atlas-chapter-intro">${esc(context.intro)}</p>` : ''}<ol>${chapter.sections.map(sectionRow).join('')}</ol>${noteLink ? `<p class="atlas-chapter-extra">${noteLink}</p>` : ''}</div></details></li>`;
+  return `<li><details class="atlas-chapter" id="chapter-${chapter.n}"><summary><span class="atlas-chapter-number">${String(chapter.n).padStart(2, '0')}</span><span class="atlas-chapter-name">${esc(chapter.title)}</span><span class="atlas-chapter-count">${chapter.sections.length} entries</span></summary><div class="atlas-chapter-content">${context.intro ? `<p class="atlas-chapter-intro">${esc(context.intro)}</p>` : ''}<ol>${chapter.sections.map(sectionRow).join('')}</ol></div></details></li>`;
 }
 
-function chapterGroup(group, localPreview) {
-  return `<section class="atlas-group" id="${group.id}"><div class="atlas-group-heading"><span>CHAPTERS ${group.range}</span><h3>${group.label}</h3></div><ol>${group.chapters.map(chapter => chapterPanel(chapter, localPreview)).join('')}</ol></section>`;
+function chapterGroup(group) {
+  return `<section class="atlas-group" id="${group.id}"><div class="atlas-group-heading"><span>CHAPTERS ${group.range}</span><h3>${group.label}</h3></div><ol>${group.chapters.map(chapterPanel).join('')}</ol></section>`;
 }
 
 function correctionValue(item, version, localPreview) {
@@ -79,7 +73,7 @@ export function renderChapterAtlas({ assetBase = '/options/', localPreview = tru
 
         <section class="atlas-video-section atlas-card" id="video"><div><p class="selected-atlas-label">Introduction</p><h2>See the book</h2><p>Watch the introduction to the book.</p></div><div class="atlas-video-frame" id="atlas-video-frame"><button type="button" id="atlas-video-load" data-video-id="${esc(companionContent.links.youtubeId)}"><span aria-hidden="true">▶</span><strong>Play the introduction</strong><small>YouTube video</small></button></div></section>
 
-        <section class="selected-atlas-chapters" id="chapters"><div class="selected-atlas-section-head"><div><p class="selected-atlas-label">The complete outline</p><h2>Table of Contents</h2></div><span>13 chapters</span></div><p class="atlas-toc-intro">Choose a chapter to reveal every listed section, subsection, application and appendix here on this page. Page numbers refer to the printed book.</p><div class="atlas-toc-controls"><button type="button" id="atlas-expand-all">Expand all chapters</button><button type="button" id="atlas-collapse-all">Collapse all</button></div>${groups.map(group => chapterGroup(group, localPreview)).join('')}</section>
+        <section class="selected-atlas-chapters" id="chapters"><div class="selected-atlas-section-head"><div><p class="selected-atlas-label">The complete outline</p><h2>Table of Contents</h2></div><span>13 chapters</span></div><p class="atlas-toc-intro">Choose a chapter to reveal every listed section, subsection, application and appendix here on this page. Page numbers refer to the printed book.</p><div class="atlas-toc-controls"><button type="button" id="atlas-expand-all">Expand all chapters</button><button type="button" id="atlas-collapse-all">Collapse all</button></div>${groups.map(chapterGroup).join('')}</section>
 
         <section class="atlas-resources" id="resources"><div class="atlas-section-intro"><p class="selected-atlas-label">Continue exploring</p><h2>Book and learning resources</h2></div><div class="atlas-resources-grid"><article class="atlas-card"><h3>Find the book</h3><p>Available in hardback and e-book formats. Check current format and price with each retailer.</p><ul>${bookLinks.map(([href, label]) => `<li>${outside(href, label)}</li>`).join('')}</ul></article><article class="atlas-card"><h3>For instructors</h3><p>Exercise solutions and other teaching resources are provided through Elsevier Educate, subject to its access rules.</p>${outside(book.educateUrl, 'Elsevier Educate')}</article><article class="atlas-card"><h3>Institutional highlights</h3><ul><li>${outside(companionContent.links.uff, 'Fluminense Federal University')}</li><li>${outside(companionContent.links.faperj, 'FAPERJ')}</li><li>${outside(companionContent.links.sbpmat, 'SBPMat')}</li></ul></article></div></section>
 

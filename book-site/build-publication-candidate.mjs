@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,13 +130,10 @@ await copyFile(join(source, 'legacy.css'), join(assets, 'legacy.css'));
 
 const legacySource = join(source, 'legacy-source');
 const manifest = JSON.parse(await readFile(join(legacySource, 'manifest.json'), 'utf8'));
-const expectedNotes = new Map([
-  ['c11-density-operator', { number: 11, title: 'Density operator' }],
-  ['c12-entangled-states', { number: 12, title: 'Entangled states' }],
-  ['relativistic-qm', { number: 13, title: 'Relativistic quantum mechanics' }],
-]);
-if (manifest.pages.length !== expectedNotes.size || [...expectedNotes.keys()].some(slug => !manifest.pages.some(page => page.slug === slug))) {
-  throw new Error('The three substantive WordPress notes must be snapshotted before building the candidate');
+// These three obsolete WordPress notes are intentionally excluded from the new site.
+// Remove stale generated routes from a prior build; the source archive stays untouched.
+for (const slug of ['c11-density-operator', 'c12-entangled-states', 'relativistic-qm']) {
+  await rm(join(output, slug), { recursive: true, force: true });
 }
 if (manifest.corrigendum_images?.length !== 4 || manifest.corrigendum_images.some(url => !manifest.assets[url])) {
   throw new Error('The four corrigendum images must be snapshotted before building the candidate');
@@ -154,20 +151,11 @@ imageAssets = Object.fromEntries(manifest.corrigendum_images.map(url => [url, `/
 for (const [remote, local] of Object.entries(imageAssets)) html = html.replaceAll(remote, local);
 await writeFile(join(output, 'index.html'), html);
 const migratedAssets = join(output, 'legacy-assets');
+await rm(migratedAssets, { recursive: true, force: true });
 await mkdir(migratedAssets, { recursive: true });
-for (const file of await readdir(join(legacySource, 'assets'))) {
+for (const url of manifest.corrigendum_images) {
+  const file = manifest.assets[url].file;
   await copyFile(join(legacySource, 'assets', file), join(migratedAssets, file));
-}
-for (const [slug, note] of expectedNotes) {
-  const content = await readFile(join(legacySource, `${slug}.html`), 'utf8');
-  const sourcePage = manifest.pages.find(page => page.slug === slug);
-  if (!content.includes('/legacy-assets/') || !sourcePage?.source?.endsWith(`/${slug}/`)) throw new Error(`Incomplete chapter snapshot: ${slug}`);
-  await writeRoute(slug, routePage({
-    title: `Chapter ${note.number}: ${note.title}`,
-    summary: `Explore the Chapter ${note.number} companion note on ${note.title.toLowerCase()}, with explanations and mathematical illustrations.`,
-    path: `/${slug}/`,
-    body: `${release ? '' : '<p class="review-notice">This is a local preservation draft of the existing public companion note. Its text, mathematical images, links and accessibility still require owner review before publication.</p>'}<p>${link(`/#chapter-${note.number}`, 'See this chapter in the complete book outline')}</p><article class="imported-note">${content}</article>`,
-  }));
 }
 
 for (const [slug, number] of [
@@ -188,12 +176,12 @@ for (const [slug, number] of [
 await writeRoute('corrigendum', routePage({
   title: 'Corrigendum', summary: 'Corrections to the printed book, organized by location.',
   path: '/corrigendum/',
-  body: `<p>Open each correction to compare the printed text with the update. Mathematical images are preserved locally for review alongside the original notes.</p><div class="correction-list">${correctionDetails.map(correctionCard).join('')}</div>`,
+  body: `<p>Open each correction to compare the printed text with the update. The four mathematical correction images are preserved locally for review.</p><div class="correction-list">${correctionDetails.map(correctionCard).join('')}</div>`,
 }));
 await writeRoute('entangled-states', routePage({
-  title: 'Entangled states', summary: 'Find Chapter 12 and its preserved companion note.',
-  path: '/entangled-states/', canonicalPath: '/c12-entangled-states/',
-  body: `<p>The former WordPress page was empty. ${link('/c12-entangled-states/', 'Read the Chapter 12 companion note')} or ${link('/#chapter-12', 'browse its full outline')}.</p>`,
+  title: 'Entangled states', summary: 'Find Chapter 12 in the complete book outline.',
+  path: '/entangled-states/', canonicalPath: '/',
+  body: `<p>The former WordPress page was empty. ${link('/#chapter-12', 'Browse Chapter 12 in the complete book outline')}.</p>`,
 }));
 await writeRoute('conteudo-interativo', routePage({
   title: 'Interactive study', summary: 'Continue from the book companion to the QUANTUM learning app.',
@@ -206,11 +194,11 @@ await writeRoute('privacy', routePage({
   body: `<section class="legacy-card"><h2>Optional analytics</h2><p>This static book companion does not require an account. When configured, Google Analytics 4 is optional: its tag is not loaded until you choose to allow analytics. We measure page views and an event for opening the separate QUANTUM app; we do not intentionally send your name, email, message, search terms or book notes to Analytics. Your analytics choice is stored in this browser so you can change it later with “Analytics settings.”</p><p>If you allow analytics, Google may use browser identifiers and cookies to process measurement data under its own terms. If you decline, no Google Analytics tag is loaded. Revoking a prior choice blocks new measurements in this page; previously transmitted data is not erased by that action.</p></section><section class="legacy-card"><h2>Contact and video</h2><p>The contact form prepares a message in your email application; this site does not store or transmit the draft. The embedded YouTube video loads only after you choose to play it, at which point YouTube's own privacy terms apply.</p><p>Questions about this site can be sent to ${link(`mailto:${companionContent.author.email}`, companionContent.author.email)}.</p></section>`,
 }));
 const canonicalPaths = [
-  '/', '/corrigendum/', '/privacy/', ...[...expectedNotes.keys()].map(slug => `/${slug}/`),
+  '/', '/corrigendum/', '/privacy/',
   '/old-quantum-physics/', '/wave-mechanics/', '/matrix-mechanics/',
   '/bound-and-unbound-states/', '/central-potential/', '/angular-momentum/',
   '/addition-of-angular-momenta/', '/time-independent-perturbation-theory/',
   '/time-dependent-perturbation-theory/', '/scattering/',
 ];
 await writeFile(join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${canonicalPaths.map(path => `  <url><loc>${canonical}${path.slice(1)}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log(`Built ${release ? 'indexable release artifact' : 'noindex publication candidate'} with ${expectedNotes.size} preserved notes and legacy routes in ${output}`);
+console.log(`Built ${release ? 'indexable release artifact' : 'noindex publication candidate'} without the three retired WordPress notes in ${output}`);

@@ -20,7 +20,7 @@ test('approved Atlas is the root page of the separate publication candidate', ()
   assert.equal(graph?.find(item => item['@type'] === 'Book')?.isbn, '978-0-443-32826-8');
   assert.doesNotMatch(html, /href="https:\/\/quantummechanicsbook\.wordpress\.com\//);
   for (const slug of ['c11-density-operator', 'c12-entangled-states', 'relativistic-qm']) {
-    assert.match(html, new RegExp(`href="/${slug}/"`));
+    assert.doesNotMatch(html, new RegExp(`href="/${slug}/"`));
   }
   assert.doesNotMatch(html, /Visit the original page for its subscription and comments/);
   assert.doesNotMatch(html, /Local review candidate|This local preview|\/options\//);
@@ -38,24 +38,30 @@ test('candidate assets exist and crawling stays blocked before release approval'
   assert.equal(await readFile(join(output, '.nojekyll'), 'utf8'), '');
 });
 
-test('all substantive WordPress notes have local, hashed preservation copies', async () => {
+test('obsolete WordPress notes remain archived but are excluded from the candidate', async () => {
   const manifest = JSON.parse(await readFile(join(root, 'legacy-source', 'manifest.json'), 'utf8'));
-  assert.deepEqual(manifest.pages.map(page => page.slug).sort(), [
+  assert.ok([0, 3].includes(manifest.pages.length));
+  if (manifest.pages.length) assert.deepEqual(manifest.pages.map(page => page.slug).sort(), [
     'c11-density-operator', 'c12-entangled-states', 'relativistic-qm',
   ]);
   for (const page of manifest.pages) {
-    const source = await readFile(join(root, 'legacy-source', `${page.slug}.html`));
-    assert.equal(createHash('sha256').update(source).digest('hex'), page.html_sha256);
-    const rendered = await readFile(join(output, page.slug, 'index.html'), 'utf8');
-    assert.match(rendered, /<meta name="robots" content="noindex,nofollow">/);
-    assert.match(rendered, new RegExp(`<link rel="canonical" href="https://book\\.quantummechanicsbook\\.app/${page.slug}/">`));
-    assert.ok(rendered.includes(source.toString()), page.slug);
-    assert.equal((rendered.match(/<img /g) ?? []).length, page.images);
-    assert.doesNotMatch(source.toString(), /<script|<iframe|<form|javascript:|onerror=|data-orig/i);
+    const archivePath = join(root, 'legacy-source', `${page.slug}.html`);
+    const source = await readFile(archivePath).catch(error => {
+      if (error.code === 'ENOENT') return null; // Minimal public package omits retired snapshots.
+      throw error;
+    });
+    if (source) {
+      assert.equal(createHash('sha256').update(source).digest('hex'), page.html_sha256);
+      assert.doesNotMatch(source.toString(), /<script|<iframe|<form|javascript:|onerror=|data-orig/i);
+    }
+    await assert.rejects(stat(join(output, page.slug, 'index.html')), { code: 'ENOENT' });
   }
-  assert.equal(Object.keys(manifest.assets).length, 93);
+  assert.ok([4, 93].includes(Object.keys(manifest.assets).length));
   assert.equal(manifest.corrigendum_images.length, 4);
-  for (const asset of Object.values(manifest.assets)) {
+  const retained = new Set(manifest.corrigendum_images.map(url => manifest.assets[url].file));
+  assert.deepEqual((await readdir(join(output, 'legacy-assets'))).sort(), [...retained].sort());
+  for (const url of manifest.corrigendum_images) {
+    const asset = manifest.assets[url];
     const content = await readFile(join(output, 'legacy-assets', asset.file));
     assert.equal(content.length, asset.bytes);
     assert.equal(createHash('sha256').update(content).digest('hex'), asset.sha256);
@@ -86,18 +92,18 @@ test('legacy WordPress paths have explicit local outcomes before a site-wide red
   assert.equal((correctionPage.match(/<details class="legacy-card">/g) ?? []).length, 5);
   assert.equal((correctionPage.match(/<img src="\/legacy-assets\//g) ?? []).length, 4);
   assert.equal((html.match(/<img src="\/legacy-assets\//g) ?? []).length, 4);
-  for (const retired of ['2023/04/12/this-project', '2023/03/11/hello-world']) {
+  for (const retired of ['2023/04/12/this-project', '2023/03/11/hello-world', 'c11-density-operator', 'c12-entangled-states', 'relativistic-qm']) {
     await assert.rejects(stat(join(output, retired, 'index.html')), { code: 'ENOENT' });
   }
   assert.match(await readFile(join(output, '404.html'), 'utf8'), /Page not found/);
   assert.match(await readFile(join(output, 'assets', 'atlas.js'), 'utf8'), /openLinkedChapter/);
 });
 
-test('sitemap contains only the sixteen self-canonical content and policy routes', async () => {
+test('sitemap contains only the thirteen self-canonical content and policy routes', async () => {
   const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.equal(locations.length, 16);
-  assert.equal(new Set(locations).size, 16);
+  assert.equal(locations.length, 13);
+  assert.equal(new Set(locations).size, 13);
   assert.ok(locations.includes('https://book.quantummechanicsbook.app/'));
   assert.ok(!locations.some(url => /\/(?:entangled-states|conteudo-interativo)\/$/.test(url)));
   for (const url of locations) {
