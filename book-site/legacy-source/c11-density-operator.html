@@ -1,0 +1,368 @@
+
+
+<ul>
+<li><strong>Density Operator</strong>
+<ul>
+<li><strong>Description</strong></li>
+
+
+
+<li><strong>Properties</strong>
+<ul>
+<li>Pure state</li>
+
+
+
+<li>Mixed state</li>
+</ul>
+</li>
+
+
+
+<li><strong>Bipartite system</strong></li>
+
+
+
+<li><strong>Partial trace</strong>
+<ul>
+<li>Pure state</li>
+
+
+
+<li>Mixed state</li>
+</ul>
+</li>
+
+
+
+<li><strong>Matrix formulation for the partial trace</strong></li>
+</ul>
+</li>
+
+
+
+<li><strong>Applications</strong>
+<ul>
+<li><strong>Connections with Statistical Mechanics</strong>
+<ul>
+<li>von Neumann entropy</li>
+
+
+
+<li>Micro-canonical ensemble</li>
+
+
+
+<li>Canonical ensemble </li>
+
+
+
+<li>Spin 1/2 under a <img src="/legacy-assets/7670550963920c459882.png" alt="B_x" loading="lazy"> magnetic field</li>
+</ul>
+</li>
+</ul>
+</li>
+
+
+
+<li><strong>Appendices</strong>
+<ul>
+<li><strong>Exercises</strong></li>
+</ul>
+</li>
+</ul>
+
+
+
+
+
+<a href="https://www.dropbox.com/scl/fi/jhmhghfrushwaqzi5puhb/ch13.pdf?rlkey=5fxsdl8s20dmci693zwjdook9&amp;dl=0" target="_blank" rel="noopener noreferrer">SAMPLE CHAPTER</a>
+
+
+
+<a href="https://www.amazon.com/dp/B0DQNVPM1F?ref=cm_sw_r_ffobk_cp_ud_dp_KNS1EDDVW1CW61785SJ8&amp;ref_=cm_sw_r_ffobk_cp_ud_dp_KNS1EDDVW1CW61785SJ8&amp;social_share=cm_sw_r_ffobk_cp_ud_dp_KNS1EDDVW1CW61785SJ8&amp;bestFormat=true" target="_blank" rel="noopener noreferrer">AMAZON</a>
+
+
+
+<a href="https://shop.elsevier.com/books/quantum-mechanics/reis/978-0-443-32826-8" target="_blank" rel="noopener noreferrer">ELSEVIER</a>
+
+
+
+
+
+
+
+
+<ol>
+<li><a href="#summary-of-the-chapter">Summary of the chapter</a></li>
+
+
+
+<li><a href="#Description">Description – Key Concepts</a></li>
+
+
+
+<li><a href="#Properties">Properties – Key Concepts</a></li>
+
+
+
+<li><a href="#Bipartite-System">Bipartite system – Key Concepts</a></li>
+
+
+
+<li><a href="#Partial-Trace">Parcial trace – Key Concepts</a></li>
+
+
+
+<li><a href="#Matrix-Formulation-for-the-Partial-Trace">Matrix formulation for the partial trace – Key Concepts</a></li>
+
+
+
+<li><a href="#Connections-with-Statistical-Mechanics">Connections with statistical mechanics – Key Concepts</a></li>
+
+
+
+<li><a href="#exe-key-concepts11">Exercises</a></li>
+</ol>
+
+
+
+
+<h1 id="summary-of-the-chapter"><strong>Summary of the chapter</strong></h1>
+
+
+
+<p>The density operator formalism offers a general representation of quantum states, especially useful when dealing with ensembles and statistical mixtures. This chapter introduces its definition, properties, and applications in Statistical Mechanics.</p>
+
+
+
+<ul>
+<li><strong><strong>Description</strong></strong>: Defines the density operator and its basis-independent formulation, useful for ensemble representations.</li>
+
+
+
+<li><strong>Properties</strong>: Presents key mathematical properties such as hermiticity, unit trace, and criteria to identify pure and mixed states.</li>
+
+
+
+<li><strong>Bipartite System</strong>: Discusses separable and non-separable states in composite quantum systems, fundamental for understanding entanglement.</li>
+
+
+
+<li><strong>Partial Trace</strong>: Introduces the partial trace operation to extract subsystem information from composite states.</li>
+
+
+
+<li><strong>Matrix Formulation for the Partial Trace</strong>: Provides a step-by-step method to perform partial traces using matrix operations.</li>
+
+
+
+<li><strong>Connections with Statistical Mechanics</strong>: Applies the formalism to the von Neumann entropy, deriving the equilibrium density operators in various statistical ensembles.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+<h1 id="Description"><strong><strong><strong>Description</strong></strong> </strong>– Key Concepts</h1>
+
+
+
+<p>The density operator describes a quantum ensemble of<em> N</em> subsystems, each in state <img src="/legacy-assets/c6c97f8a0dee0e32276a.png" alt="|\Psi_i\rangle" loading="lazy"> with statistical weight <em><img src="/legacy-assets/67c26c1ac3cf38804e9e.png" alt="f_i" loading="lazy"> </em>​. It is defined by:</p>
+
+
+
+<figure><img src="/legacy-assets/0d75ad2bdb37db46a08a.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>The weights <em><img src="/legacy-assets/67c26c1ac3cf38804e9e.png" alt="f_i" loading="lazy"></em> are normalized to one, and the states <img src="/legacy-assets/c6c97f8a0dee0e32276a.png" alt="|\Psi_i\rangle" loading="lazy"> do not need to be orthogonal. The operator <img src="/legacy-assets/55b7b38cf7c7711e42e2.png" alt="\hat\rho_\Psi" loading="lazy"> is a matrix of dimension equal to that of the Hilbert space. Since physical results must be basis-independent, the operator can be diagonalized as:</p>
+
+
+
+<figure><img src="/legacy-assets/f5f12f11dfb26f71de32.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>where <img src="/legacy-assets/760a015039566e19d566.png" alt="|\phi_i\rangle" loading="lazy"> are orthonormal and the weights <em><img src="/legacy-assets/48b99fc1cee56ad50291.png" alt="\lambda_i" loading="lazy"></em> are normalized to one. This form makes explicit the statistical mixture and structure of the quantum system. </p>
+
+
+
+
+
+
+
+
+
+<h1 id="Properties"><strong>Properties </strong>– Key Concepts</h1>
+
+
+
+<p>A quantum system is said to be in a pure state when all subsystems of the ensemble are in the same state <img src="/legacy-assets/db4dde6ab020f1af9731.png" alt="|\Psi\rangle" loading="lazy">. A mixed state, on the other hand, describes an ensemble composed of different quantum states <img src="/legacy-assets/c6c97f8a0dee0e32276a.png" alt="|\Psi_i\rangle" loading="lazy">, each with its corresponding statistical weight <img src="/legacy-assets/67c26c1ac3cf38804e9e.png" alt="f_i" loading="lazy">. Regardless of being pure or mixed, the density operator is Hermitian <img src="/legacy-assets/f0884a6a0b9203a02fa1.png" alt="\hat\rho^\dagger=\hat\rho" loading="lazy">, has unit trace <img src="/legacy-assets/1923e4863922fe54e6de.png" alt="\text{Tr}\{\hat\rho\}=1" loading="lazy">, and non-negative diagonal elements <img src="/legacy-assets/1d045ed2560c752d8b3d.png" alt="\hat\rho_{kk}\geq 0" loading="lazy">. The expectation value of an observable <img src="/legacy-assets/f8221de6eb286f544f3c.png" alt="\hat A" loading="lazy"> is computed via:</p>
+
+
+
+<figure><img src="/legacy-assets/42e80c63adbc7e05c659.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>and the probability of measuring the system in a given state <img src="/legacy-assets/c72a4566fd01496dda4e.png" alt="|j\rangle" loading="lazy">  is:</p>
+
+
+
+<figure><img src="/legacy-assets/c8d29994937d71589bb4.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>However, these properties differ when computing the square of the density operator and its trace – offering a clear criterion to distinguish between pure and mixed states. For pure states:</p>
+
+
+
+<figure><img src="/legacy-assets/3236fb77f0f7cada7aed.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>whereas for mixed states:</p>
+
+
+
+<figure><img src="/legacy-assets/be1a54f4a65cd9c30c63.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>These relations allow the density operator to fully describe both deterministic and statistical features of quantum systems.</p>
+
+
+
+
+
+
+
+
+
+<h1 id="Bipartite-System"><strong>Bipartite system </strong>– Key Concepts</h1>
+
+
+
+<p>A bipartite quantum system consists of two subsystems, A and B, jointly described by the state:</p>
+
+
+
+<figure><img src="/legacy-assets/904117103d1d163c3f46.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>If the coefficients can be factorized as <img src="/legacy-assets/9639dabb381c9a533bfb.png" alt="C_{nm}=a_nb_m" loading="lazy">, then the state is called separable, since it can be written as a product of two independent subsystems:</p>
+
+
+
+<figure><img src="/legacy-assets/a5d50731061eb37b6dfe.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>and the density operator becomes:</p>
+
+
+
+<figure><img src="/legacy-assets/f4c6fbe92a181c897241.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>Otherwise, when no such factorization is possible, the state is non-separable, or entangled. In this case, the total system cannot be described as a simple product of individual subsystems, revealing intrinsically quantum correlations. The distinction between separable and non-separable states is central to the study of quantum entanglement and quantum information.</p>
+
+
+
+
+
+
+
+
+
+<h1 id="Partial-Trace"><strong><strong>Partial trace</strong> </strong>– Key Concepts</h1>
+
+
+
+<p>The partial trace allows us to describe a subsystem of a larger quantum system by summing over the degrees of freedom of the remaining part. This procedure is valid whether the global state is pure or mixed. The equation:</p>
+
+
+
+<figure><img src="/legacy-assets/133cbb5b13d619cadb8b.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>is only valid when the global state is separable; and, in this case, the reduced density operator <img src="/legacy-assets/c967b913007b1c8ebd3b.png" alt="\hat\rho_B" loading="lazy"> fully characterizes the physical properties of subsystem B. In contrast, for non-separable (entangled) states, although the partial trace still yields a valid reduced density operator (in terms of dimension), it no longer determines any subsystems individually, as their mutual correlations cannot be factorized.</p>
+
+
+
+
+
+
+
+
+
+<h1 id="Matrix-Formulation-for-the-Partial-Trace"><strong>Matrix formulation for the partial trace</strong><b> </b>– Key Concepts</h1>
+
+
+
+<p>The partial trace can also be computed using matrix operations, which is especially useful for numerical and symbolic calculations. In this formulation, the basis vectors of the subsystem to be traced out (e.g., <img src="/legacy-assets/7b7bada77ab0eb064539.png" alt="|k_A\rangle" loading="lazy">) are extended to the full Hilbert space using tensor products with the identity operator <img src="/legacy-assets/7d9a14ee1d9832121b91.png" alt="1_B" loading="lazy">. The partial trace is then written as:</p>
+
+
+
+<figure><img src="/legacy-assets/96c9b883143c3cc28639.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>which guarantees the correct output dimension <img src="/legacy-assets/fc4411888bb8bedc5779.png" alt="d_B\times d_B" loading="lazy">, corresponding to the Hilbert space of subsystem <img src="/legacy-assets/3c6615ea1f711928e5d9.png" alt="B" loading="lazy">. This method applies to both separable and non-separable states and provides a systematic way to implement the trace operation using block-matrix algebra.</p>
+
+
+
+
+
+
+
+
+
+<h1 id="Connections-with-Statistical-Mechanics"><strong>Connections with statistical mechanics</strong> – Key Concepts</h1>
+
+
+
+<p>The density operator formalism naturally connects quantum mechanics with statistical mechanics. A central concept in this connection is the von Neumann entropy, defined by:</p>
+
+
+
+<figure><img src="/legacy-assets/f69f522ac0d13a0924ed.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>which generalizes the classical Gibbs entropy to quantum systems and measures the degree of mixedness of a state. In thermal equilibrium, the density operator takes the canonical form:</p>
+
+
+
+<figure><img src="/legacy-assets/90a53585230cec16bbcf.png" alt="Equation or figure from the original companion note" loading="lazy"></figure>
+
+
+
+<p>where <img src="/legacy-assets/a9d5d1d269617370622f.png" alt="\beta=1/(k_BT)" loading="lazy">, <img src="/legacy-assets/5637e5fb63935ecba8eb.png" alt="\hat{H}" loading="lazy"> is the Hamiltonian, and <img src="/legacy-assets/ca2d286dc20334301abc.png" alt="Z" loading="lazy"> is the partition function. This formulation enables the calculation of thermodynamic quantities from quantum principles, illustrating how statistical ensembles emerge naturally from the quantum formalism.</p>
+
+
+
+
+
+
+
+
+
+<h1 id="exe-key-concepts11"><strong>Exercises</strong></h1>
+
+
+
+<p>Want exercises with solutions? Let us know and we’ll make it happen!</p>
+
+
+
+
+<p></p>

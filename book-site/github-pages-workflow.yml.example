@@ -1,0 +1,57 @@
+# Template only. Do not install in .github/workflows of the QUANTUM app repo.
+# Copy to a separate companion-site repository only after exact-revision approval.
+# Current noindex/robots draft deliberately fails the release guard below.
+name: Publish QUANTUM book companion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Build and validate companion site
+        run: |
+          node book-site/build-publication-candidate.mjs
+          node --test book-site/publication-candidate.test.mjs
+      - name: Require a reviewed, indexable release artifact
+        run: |
+          if rg -q 'noindex|nofollow' book-site/publication-preview --glob '*.html'; then
+            echo 'Draft noindex metadata is still present. Release review is required.' >&2
+            exit 1
+          fi
+          if rg -q 'Disallow: /' book-site/publication-preview/robots.txt; then
+            echo 'Draft crawl block is still present. Release review is required.' >&2
+            exit 1
+          fi
+          test -f book-site/publication-preview/sitemap.xml
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: book-site/publication-preview
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy reviewed artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
