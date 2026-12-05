@@ -1,6 +1,6 @@
 # Template only. Do not install in .github/workflows of the QUANTUM app repo.
 # Copy to a separate companion-site repository only after exact-revision approval.
-# Current noindex/robots draft deliberately fails the release guard below.
+# Inactive until the real GA4 stream, release review and owner approval are complete.
 name: Publish QUANTUM book companion
 
 on:
@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
