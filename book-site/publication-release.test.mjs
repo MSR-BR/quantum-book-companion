@@ -16,7 +16,7 @@ test('exact-review release artifact is indexable, local and GA4-configured', asy
     const html = await readFile(join(output, name), 'utf8');
     assert.doesNotMatch(html, /noindex|nofollow|local migration candidate|local preservation draft/i, name);
     assert.doesNotMatch(html, /(?:href|src)="https:\/\/quantummechanicsbook\.wordpress\.com\//, name);
-    assert.match(html, /<meta name="book-ga4-measurement-id" content="G-[A-Z0-9]{6,16}">/);
+    assert.match(html, /<meta name="book-ga4-measurement-id" content="G-X5Y1C68QMN">/);
   }
   const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
   assert.equal((sitemap.match(/<loc>/g) || []).length, 16);

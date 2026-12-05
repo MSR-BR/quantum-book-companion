@@ -15,6 +15,7 @@ const canonical = 'https://book.quantummechanicsbook.app/';
 const title = 'Quantum Mechanics: Theory and Applications | Mario Reis';
 const description = 'Explore the book’s complete 13-chapter outline, corrigendum, author resources, and the interactive QUANTUM study app.';
 const ga4MeasurementId = String(process.env.BOOK_GA4_MEASUREMENT_ID || '').trim().toUpperCase();
+const approvedMeasurementId = 'G-X5Y1C68QMN'; // Existing QUANTUM web stream; shared with the book-to-app journey.
 if (ga4MeasurementId && !/^G-[A-Z0-9]{6,16}$/.test(ga4MeasurementId)) throw new Error('Invalid public BOOK_GA4_MEASUREMENT_ID');
 if (release) {
   const currentSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim();
@@ -22,7 +23,7 @@ if (release) {
   if (execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: source, encoding: 'utf8' }).trim()) {
     throw new Error('Release source tree must be clean so the approved SHA identifies every input');
   }
-  if (!ga4MeasurementId) throw new Error('A dedicated book-site GA4 Measurement ID is required for this release');
+  if (ga4MeasurementId !== approvedMeasurementId) throw new Error('Release must use the reviewed QUANTUM web-stream Measurement ID');
 }
 let imageAssets = {};
 

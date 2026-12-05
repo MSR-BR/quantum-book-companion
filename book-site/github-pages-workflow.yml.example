@@ -27,10 +27,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Build and validate companion site
+      - name: Validate unpublished noindex draft
         run: |
           node book-site/build-publication-candidate.mjs
           node --test book-site/publication-candidate.test.mjs
+      - name: Build and validate exact-review release
+        run: |
           node book-site/build-publication-candidate.mjs --release
           node --test book-site/publication-release.test.mjs
         env:
