@@ -16,6 +16,8 @@ test('approved Atlas is the root page of the separate publication candidate', ()
   assert.equal((html.match(/class="atlas-chapter"/g) ?? []).length, 13);
   assert.equal((html.match(/class="atlas-correction-card atlas-card"/g) ?? []).length, 5);
   assert.match(html, /https:\/\/quantummechanicsbook\.app\//);
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || '{}')['@graph'];
+  assert.equal(graph?.find(item => item['@type'] === 'Book')?.isbn, '978-0-443-32826-8');
   assert.doesNotMatch(html, /href="https:\/\/quantummechanicsbook\.wordpress\.com\//);
   for (const slug of ['c11-density-operator', 'c12-entangled-states', 'relativistic-qm']) {
     assert.match(html, new RegExp(`href="/${slug}/"`));

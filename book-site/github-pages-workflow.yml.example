@@ -5,6 +5,11 @@ name: Publish QUANTUM book companion
 
 on:
   workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Exact commit SHA approved for public release
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -25,21 +30,26 @@ jobs:
         run: |
           node book-site/build-publication-candidate.mjs
           node --test book-site/publication-candidate.test.mjs
+          node book-site/build-publication-candidate.mjs --release
+          node --test book-site/publication-release.test.mjs
+        env:
+          BOOK_COMPANION_RELEASE_APPROVED_SHA: ${{ inputs.approved_sha }}
+          BOOK_GA4_MEASUREMENT_ID: ${{ vars.BOOK_GA4_MEASUREMENT_ID }}
       - name: Require a reviewed, indexable release artifact
         run: |
-          if rg -q 'noindex|nofollow' book-site/publication-preview --glob '*.html'; then
+          if rg -q 'noindex|nofollow' book-site/publication-release --glob '*.html'; then
             echo 'Draft noindex metadata is still present. Release review is required.' >&2
             exit 1
           fi
-          if rg -q 'Disallow: /' book-site/publication-preview/robots.txt; then
+          if rg -q 'Disallow: /' book-site/publication-release/robots.txt; then
             echo 'Draft crawl block is still present. Release review is required.' >&2
             exit 1
           fi
-          test -f book-site/publication-preview/sitemap.xml
+          test -f book-site/publication-release/sitemap.xml
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: book-site/publication-preview
+          path: book-site/publication-release
 
   deploy:
     needs: build

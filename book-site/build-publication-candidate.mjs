@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderChapterAtlas } from './chapter-atlas.mjs';
@@ -6,18 +7,36 @@ import { book, chapters, companionContent, correctionDetails } from './book-data
 import { fullToc } from './book-toc.mjs';
 
 const source = dirname(fileURLToPath(import.meta.url));
-const output = join(source, 'publication-preview');
+const release = process.argv.includes('--release');
+if (process.argv.slice(2).some(arg => arg !== '--release')) throw new Error('Unknown build option');
+const output = join(source, release ? 'publication-release' : 'publication-preview');
 const assets = join(output, 'assets');
 const canonical = 'https://book.quantummechanicsbook.app/';
 const title = 'Quantum Mechanics: Theory and Applications | Mario Reis';
 const description = 'Explore the book’s complete 13-chapter outline, corrigendum, author resources, and the interactive QUANTUM study app.';
 const ga4MeasurementId = String(process.env.BOOK_GA4_MEASUREMENT_ID || '').trim().toUpperCase();
 if (ga4MeasurementId && !/^G-[A-Z0-9]{6,16}$/.test(ga4MeasurementId)) throw new Error('Invalid public BOOK_GA4_MEASUREMENT_ID');
+if (release) {
+  const currentSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim();
+  if (process.env.BOOK_COMPANION_RELEASE_APPROVED_SHA !== currentSha) throw new Error('Exact release commit SHA has not been approved');
+  if (execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: source, encoding: 'utf8' }).trim()) {
+    throw new Error('Release source tree must be clean so the approved SHA identifies every input');
+  }
+  if (!ga4MeasurementId) throw new Error('A dedicated book-site GA4 Measurement ID is required for this release');
+}
 let imageAssets = {};
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const link = (href, label) => `<a href="${escape(href)}">${escape(label)}</a>`;
-const noindex = '<meta name="robots" content="noindex,nofollow">';
+const noindex = release ? '' : '<meta name="robots" content="noindex,nofollow">';
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${canonical}#website`, url: canonical, name: book.title, inLanguage: 'en' },
+    { '@type': 'Book', '@id': `${canonical}#book`, name: book.title, isbn: book.isbn, author: { '@type': 'Person', name: book.author }, publisher: { '@type': 'Organization', name: book.publisher } },
+    { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, isPartOf: { '@id': `${canonical}#website` }, about: { '@id': `${canonical}#book` } },
+  ],
+}).replaceAll('<', '\\u003c');
 
 function routePage({ title, summary, path, body, canonicalPath = path }) {
   return `<!doctype html>
@@ -30,7 +49,7 @@ ${noindex}<title>${escape(title)} | ${escape(book.title)}</title>
 <meta name="book-ga4-measurement-id" content="${escape(ga4MeasurementId)}">
 <link rel="stylesheet" href="/assets/legacy.css"><link rel="stylesheet" href="/assets/analytics.css"><script src="/assets/analytics.js" defer></script></head><body>
 <a class="skip" href="#main">Skip to content</a><header class="legacy-header"><a href="/">Quantum Mechanics</a><nav aria-label="Site"><a href="/">Book companion</a><a href="/corrigendum/">Corrigendum</a><a href="${escape(book.appUrl)}">QUANTUM app</a></nav></header>
-<main id="main" class="legacy-main"><p class="eyebrow">Book companion · local migration candidate</p><h1>${escape(title)}</h1><p class="legacy-summary">${escape(summary)}</p>${body}</main>
+<main id="main" class="legacy-main"><p class="eyebrow">Book companion${release ? '' : ' · local migration candidate'}</p><h1>${escape(title)}</h1><p class="legacy-summary">${escape(summary)}</p>${body}</main>
 <footer class="legacy-footer"><p>${escape(book.title)} · ${escape(book.author)}</p><p>${link('/', 'Back to the book companion')} · ${link('/privacy/', 'Privacy')} · <button type="button" data-book-analytics-settings hidden>Analytics settings</button></p></footer></body></html>`;
 }
 
@@ -63,7 +82,7 @@ let html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
+  ${noindex}
   <meta name="theme-color" content="#164b38">
   <title>${title}</title>
   <meta name="description" content="${description}">
@@ -74,6 +93,7 @@ let html = `<!doctype html>
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${canonical}assets/book-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${structuredData}</script>
   <meta name="book-ga4-measurement-id" content="${escape(ga4MeasurementId)}">
   <link rel="stylesheet" href="/assets/options.css">
   <link rel="stylesheet" href="/assets/atlas.css">
@@ -99,7 +119,7 @@ for (const [from, to] of [
 ]) {
   await writeFile(join(assets, to), await readFile(join(source, from)));
 }
-await writeFile(join(output, 'robots.txt'), `User-agent: *\nDisallow: /\nSitemap: ${canonical}sitemap.xml\n`);
+await writeFile(join(output, 'robots.txt'), `User-agent: *\n${release ? 'Allow' : 'Disallow'}: /\nSitemap: ${canonical}sitemap.xml\n`);
 await writeFile(join(output, '.nojekyll'), '');
 await writeFile(join(output, '404.html'), routePage({
   title: 'Page not found', summary: 'This older WordPress path has no corresponding published companion resource.',
@@ -143,9 +163,9 @@ for (const [slug, note] of expectedNotes) {
   if (!content.includes('/legacy-assets/') || !sourcePage?.source?.endsWith(`/${slug}/`)) throw new Error(`Incomplete chapter snapshot: ${slug}`);
   await writeRoute(slug, routePage({
     title: `Chapter ${note.number}: ${note.title}`,
-    summary: `The public companion note for Chapter ${note.number}, preserved locally for editorial and rights review before migration.`,
+    summary: `Explore the Chapter ${note.number} companion note on ${note.title.toLowerCase()}, with explanations and mathematical illustrations.`,
     path: `/${slug}/`,
-    body: `<p class="review-notice">This is a local preservation draft of the existing public companion note. Its text, mathematical images, links and accessibility still require owner review before publication.</p><p>${link(`/#chapter-${note.number}`, 'See this chapter in the complete book outline')}</p><article class="imported-note">${content}</article>`,
+    body: `${release ? '' : '<p class="review-notice">This is a local preservation draft of the existing public companion note. Its text, mathematical images, links and accessibility still require owner review before publication.</p>'}<p>${link(`/#chapter-${note.number}`, 'See this chapter in the complete book outline')}</p><article class="imported-note">${content}</article>`,
   }));
 }
 
@@ -158,7 +178,7 @@ for (const [slug, number] of [
   const chapter = fullToc[number - 1];
   await writeRoute(slug, routePage({
     title: `Chapter ${number}: ${chapter.title}`,
-    summary: chapters[number - 1].intro || `Explore the outline of Chapter ${number}.`,
+    summary: chapters[number - 1].intro || `Explore Chapter ${number}, ${chapter.title}, including ${chapters[number - 1].topics.join(', ')}.`,
     path: `/${slug}/`,
     body: `<p>The former WordPress chapter page contained no full chapter note. This route now provides the chapter outline and a path into the complete table of contents.</p>${outlineSection(chapter)}<p>${link(`/#chapter-${number}`, 'Open this chapter in the complete outline')}</p>`,
   }));
@@ -192,4 +212,4 @@ const canonicalPaths = [
   '/time-dependent-perturbation-theory/', '/scattering/',
 ];
 await writeFile(join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${canonicalPaths.map(path => `  <url><loc>${canonical}${path.slice(1)}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log(`Built noindex publication candidate with ${expectedNotes.size} preserved notes and legacy routes in ${output}`);
+console.log(`Built ${release ? 'indexable release artifact' : 'noindex publication candidate'} with ${expectedNotes.size} preserved notes and legacy routes in ${output}`);
